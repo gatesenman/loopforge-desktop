@@ -1,18 +1,14 @@
 # LoopForge Desktop (Windows x64)
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
+
+A one-installer Windows desktop build of [Tencent/LoopForge](https://github.com/Tencent/LoopForge) (MIT).
+
+**Latest release:** [v0.4.2](https://github.com/gatesenman/loopforge-desktop/releases/tag/v0.4.2)
 
 A one-installer Windows desktop build of [Tencent/LoopForge](https://github.com/Tencent/LoopForge) (MIT). Install it, open it, and start working — **no Docker, no MySQL, no separate runtime setup**.
 
 This is a community desktop package, not an official Tencent release.
-
-[Download LoopForge-Setup-0.4.2.exe](https://github.com/gatesenman/loopforge-desktop/releases/latest)
-
-<p align="center">
-  <img src="docs/screenshots/startup.png" alt="LoopForge Desktop starting up" width="720">
-</p>
-
-## What you get
 
 | | Desktop build 0.4.2 |
 | --- | --- |
@@ -23,19 +19,37 @@ This is a community desktop package, not an official Tencent release.
 | Updates | In-app check against GitHub Releases (notify, download, then a restart prompt). |
 | Coding-agent CLIs | Optional. Install from **File → Environment check** with the bundled npm, then sign in. Install runs inside the app (no `cmd` window). |
 
-<p align="center">
-  <img src="docs/screenshots/envcheck.png" alt="Built-in environment check" width="720">
-</p>
+## Screenshots
 
-The environment-check page is shown automatically only when a required check fails, or when you open it from the menu (`Ctrl+Shift+E`). After you sign in, the app may once offer optional CLI onboarding; you can skip it.
+![Startup](docs/screenshots/startup.png)
 
-<p align="center">
-  <img src="docs/screenshots/workbench.png" alt="LoopForge workbench inside the desktop app" width="720">
-</p>
+*Startup*
 
-The workbench above is the in-app LoopForge UI (upstream interface) after you create the first admin account.
+![Environment check](docs/screenshots/envcheck.png)
 
-## Install and first run
+*Environment check*
+
+![Workbench](docs/screenshots/workbench.png)
+
+*Workbench*
+
+## Features
+
+- The default and only runtime mode is **local execution**. Upstream capabilities that depend on a Docker isolation sandbox are unavailable or weaker in this desktop build: container isolation, image-based reproducible environments, the Linux toolchain preinstalled in the sandbox, and anything that must talk to the Docker daemon. Use local execution only on trusted repositories and tasks.
+- The regular official MinGit build includes a real GNU Bash (also provided under the name sh) and no longer pretends BusyBox is Bash. Git GUI and Perl are not bundled. Windows CI verifies Bash arrays, sh, Git, Node/npm, Python/pip, and service startup on paths that contain spaces. This is command-line integration testing, not a Windows GUI end-to-end test.
+
+## Requirements
+
+| Item | Source | If missing |
+| --- | --- | --- |
+| LoopForge service and data directory | The app itself | Check the service log; you can retry startup |
+| Git, bash/sh, Node.js, npm, Python 3 | **Bundled in the installer** | Reinstall this app; you will not be asked to install another copy with winget |
+| CodeBuddy / Codex / Claude Code / OpenCode / Gemini CLI / dsh | Optional; one-click install with the bundled npm | Does not block startup |
+| Cursor CLI | Optional; official install script (an account is required) | Does not block startup |
+
+The app will **not** detect, recommend, or install Docker / Docker Desktop / WSL.
+
+## Installation
 
 1. Download `LoopForge-Setup-0.4.2.exe` from [Releases](https://github.com/gatesenman/loopforge-desktop/releases) and run it (per-user install, Start Menu and desktop shortcuts).
 2. The installer is **not code-signed**. Windows SmartScreen may warn you — choose **Run anyway**. The same prompt can appear again after an in-app update.
@@ -48,65 +62,20 @@ Data stays in `%APPDATA%\LoopForge` and is kept on uninstall by default. Use **F
 
 The sidecar process is supervised: if it crashes, the app retries a few times with backoff, then shows the error page. Quitting stops the service gracefully (force-kill is the last resort).
 
-## Environment check
+## Usage
 
-| Item | Source | If missing |
-| --- | --- | --- |
-| LoopForge server, data directory | The app itself | Check the service log; retry start |
-| Git, bash/sh, Node.js, npm, Python 3 | **Bundled in the installer** | Reinstall the app. You are not asked to install these with winget. |
-| CodeBuddy, Codex, Claude Code, OpenCode, Gemini CLI, dsh | Optional, one-click via bundled npm | Does not block startup |
-| Cursor CLI | Optional, official script (account required) | Does not block startup |
+1. From [Releases](https://github.com/gatesenman/loopforge-desktop/releases), download `LoopForge-Setup-0.4.2.exe` and run it (per-user install, with Start menu and desktop shortcuts).
+2. The installer is **not code-signed**. Windows SmartScreen may prompt you; choose “Run anyway.” The same prompt may appear again after an in-app update.
+3. The first launch starts the local service first (initializing the database takes about 10–30 seconds). When the bundled runtime is healthy, you go straight to sign-in / the workbench.
+4. On the sign-in page, create the first administrator account.
+5. You can first run a sample SOP that needs no model key (`welcome-workflow`) in the “LoopForge experience project.”
+6. To use AI chat or delivery SOPs: in the environment check, install at least one coding-agent CLI (CodeBuddy or Codex is recommended), sign in or enter a key in personal settings, then click “Recheck.”
 
-The app does not detect, recommend, or install Docker / Docker Desktop / WSL.
+Data is stored in `%APPDATA%\LoopForge` and is kept by default on uninstall. You can use “File → Export diagnostic pack” to bundle lifecycle counts, the version, and allowlisted environment-check results. Raw logs, extraEnv, the database, and workspaces are not exported, rather than trying to guess every secret format. The database and workspaces may contain credentials, so automatic data backup is not offered yet. Session keys are protected with Windows DPAPI when it is available.
 
-## Runtime differences
+The local service is supervised by a watchdog: after an abnormal exit it restarts automatically a few times at intervals, and only then opens an error page if it still fails. When you quit the app, the service is stopped as gracefully as possible; a forced end is only a last resort.
 
-The only mode is **local execution**. Features that officially need a Docker sandbox are unavailable or reduced: container isolation, image-based reproducible environments, Linux toolchains preinstalled in a sandbox, and anything that must talk to a Docker daemon. Use this build only with trusted repositories and tasks.
-
-The official regular MinGit bundle contains real GNU Bash (also named sh). CLI-only MinGit omits Git GUI and Perl. Windows CI tests Bash arrays, sh, Git, Node/npm, Python/pip and the service in paths containing spaces; these are command-line integration tests, not Windows GUI end-to-end testing.
-
-## Build from source
-
-This repository holds the Electron / NSIS wrapper. Large runtimes (`vendor-dl/`, `resources/bin/`) are not stored in Git; they are packed into the installer. See [docs/PACKAGING.md](docs/PACKAGING.md) for the vendor lockfile, MinGit decision, CI, and auto-update artifact list.
-
-```bash
-node scripts/fetch-vendors.js
-node scripts/build-loopforge-bins.js   # or set LOOPFORGE_SRC to a patched LoopForge checkout
-npm ci
-npm run dist
-```
-
-The output is `dist/LoopForge-Setup-<version>.exe` plus `latest.yml` (for GitHub Releases auto-update).
-
-## Changelog
-
-### 0.4.2
-
-- Recoverable atomic desktop settings; serialized sidecar restart/shutdown.
-- Exact-origin navigation and isolated preview windows without privileged preload.
-- Non-destructive environment probes and bounded, failure-safe local logs.
-- Complete pinned upstream + patch source export with per-file provenance checks; stronger native Windows package/GUI gates.
-
-### 0.4.0
-
-- Slim runtimes: official Git for Windows MinGit instead of full PortableGit; Windows-only sidecar bins (no Linux runner/gate-mcp, no `loopforge-account.exe`). Verified NSIS build: **189.96 MB / 181.16 MiB** (189,957,485 bytes).
-- Silent startup when bundled Git / Node / Python and the local service are healthy. Optional Agent CLIs no longer block first launch; post-login onboarding can be skipped.
-- Sidecar supervisor: HTTP health checks, limited crash restarts with backoff, graceful stop on quit.
-- In-app CLI installs (hidden process, no visible `cmd` window).
-- Auto-update from GitHub Releases (`electron-updater`, notify + download + restart prompt). Default builds are unsigned.
-- Session secret protected with Windows DPAPI when available. Allowlisted diagnostic zip from the File menu; raw logs and credential-bearing data are excluded. Python includes pinned pip offline (no get-pip bootstrap).
-- Reproducible vendor lockfile and Windows CI workflow.
-
-
-## Contributing
-
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report vulnerabilities privately via [SECURITY.md](SECURITY.md). This project follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-
-## License
-
-Upstream LoopForge is MIT. The installer also includes Git for Windows, Node.js, CPython, and Electron/Chromium under their own licenses — see `licenses/` and **Help → Open-source licenses**. This packaging does not change the upstream license.
-
-### Desktop configuration recovery
+## Configuration
 
 Settings are written to a same-directory temporary file, flushed, and renamed.
 The previous valid configuration is retained as `desktop-config.json.bak`. A
@@ -117,3 +86,19 @@ may contain sensitive data and must not be shared; diagnostics exclude them.
 Storage exhaustion, permissions, or antivirus file locks can still prevent a
 save. This is configuration recovery, not a database backup or a substitute
 for backing up the entire data directory.
+
+## Documentation
+
+- [License file](LICENSE)
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md), and follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) when participating.
+
+## Security
+
+Please report vulnerabilities privately via [GitHub Security Advisories](https://github.com/gatesenman/loopforge-desktop/security/advisories/new). Do not open public issues for security reports. See [SECURITY.md](SECURITY.md).
+
+## License
+
+This repository includes a [LICENSE](LICENSE) file. The project uses MIT terms, together with a 2026 copyright notice for Tencent and third-party attribution (including `superpowers`). GitHub currently classifies the license as Other because the file is not a bare SPDX MIT template. This draft does not change those terms.
